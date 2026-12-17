@@ -35,11 +35,41 @@ class GameTest {
 
     @Test
     void testGameInitialization() {
-        System.out.println("TEST: Game Initialization");
+        System.out.println("TEST: Game Initialization (Betting mode)");
         Game game = new Game(1, 500, "Simona");
         
         assertNotNull(game, "Game object should be successfully created");
+        assertEquals(GameMode.BETTING, game.getGameMode(), "3-arg constructor should set BETTING mode");
         System.out.println("Game initialized successfully.");
+    }
+
+    @Test
+    void testClassicGameInitialization() {
+        System.out.println("TEST: Classic Game Initialization");
+        Game game = new Game(1, "Simona");
+
+        assertNotNull(game, "Classic Game object should be successfully created");
+        assertEquals(GameMode.CLASSIC, game.getGameMode(), "2-arg constructor should set CLASSIC mode");
+    }
+
+    @Test
+    void testPlaceBetSkippedInClassicMode() {
+        System.out.println("TEST: placeBet skipped in Classic mode");
+        Game game = new Game(1, "Simona");
+        assertDoesNotThrow(() -> game.placeBet(), "placeBet should be a no-op in Classic mode");
+    }
+
+    @Test
+    void testClassicModeFlowAndWinnerIs() {
+        System.out.println("TEST: Classic mode flow and winnerIs without betting");
+        Game game = new Game(1, "Simona");
+        assertDoesNotThrow(() -> {
+            game.startHand();
+            game.placeBet();
+            game.initialCards();
+            game.dealerTurn();
+            game.winnerIs();
+        }, "Classic mode hand flow should complete without betting");
     }
 
     @Test

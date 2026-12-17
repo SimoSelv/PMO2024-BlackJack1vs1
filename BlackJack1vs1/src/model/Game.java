@@ -6,6 +6,7 @@ import java.util.Scanner;
  * Orchestrates the Blackjack game logic, managing the player, dealer, deck, and betting.
  */
 public class Game {
+    private final GameMode gameMode;
     private Deck deck;
     private UserPlayer player;
     private DealerCPU dealer;
@@ -14,17 +15,39 @@ public class Game {
     private Scanner scanner;
 
     /**
-     * Initializes a new Game with the specified number of decks, initial chips and player's name.
+     * Initializes a new Game in Classic mode (without betting/chips).
+     * @param numDecks Number of 52-card decks to use
+     * @param playerName Custom name for the user player
+     */
+    public Game(int numDecks, String playerName) {
+        this(numDecks, playerName, GameMode.CLASSIC, null);
+    }
+
+    /**
+     * Initializes a new Game in Betting mode with the specified number of decks, initial chips and player's name.
      * @param numDecks Number of 52-card decks to use
      * @param initialChips Starting amount of chips for the player
      * @param playerName Custom name for the user player
      */
     public Game(int numDecks, int initialChips, String playerName) {
+        this(numDecks, playerName, GameMode.BETTING, new BettingSystem(initialChips));
+    }
+
+    private Game(int numDecks, String playerName, GameMode gameMode, BettingSystem bettingSystem) {
         this.deck = new Deck(numDecks);
         this.player = new UserPlayer(playerName);
         this.dealer = new DealerCPU();
-        this.bettingSystem = new BettingSystem(initialChips);
+        this.gameMode = gameMode;
+        this.bettingSystem = bettingSystem;
         this.scanner = new Scanner(System.in);
+    }
+
+    /**
+     * Returns the active game mode.
+     * @return The current GameMode
+     */
+    public GameMode getGameMode() {
+        return gameMode;
     }
 
     /**
@@ -40,9 +63,13 @@ public class Game {
     }
 
     /**
-     * Handles the betting phase.
+     * Handles the betting phase when running in Betting mode.
      */
     public void placeBet() {
+        if (gameMode != GameMode.BETTING) {
+            return;
+        }
+
         System.out.println("Current chips: " + bettingSystem.getChips());
         boolean validBet = false;
         
@@ -109,21 +136,27 @@ public class Game {
             System.out.println("Player Busts! Dealer wins.");
         } else if (dealerScore > 21 || playerScore > dealerScore) {
             System.out.println("Player wins!");
-            bettingSystem.win(currentBet * 2);
+            if (gameMode == GameMode.BETTING) {
+                bettingSystem.win(currentBet * 2);
+            }
         } else if (playerScore < dealerScore) {
             System.out.println("Dealer wins.");
         } else {
-            System.out.println("It's a Tie (Push). Bet returned.");
-            bettingSystem.win(currentBet);
+            if (gameMode == GameMode.BETTING) {
+                System.out.println("It's a Tie (Push). Bet returned.");
+                bettingSystem.win(currentBet);
+            } else {
+                System.out.println("It's a Tie (Push).");
+            }
         }
     }
 
     /**
      * Asks if the player wants to play another hand.
-     * @return true if yes, false if no or out of chips
+     * @return true if yes, false if no or out of chips in Betting mode
      */
     private boolean nextHand() {
-        if (bettingSystem.getChips() <= 0) {
+        if (gameMode == GameMode.BETTING && bettingSystem.getChips() <= 0) {
             System.out.println("You are out of chips! Game Over.");
             return false;
         }
@@ -140,7 +173,9 @@ public class Game {
         boolean keepPlaying = true;
         while (keepPlaying) {
             startHand();
-            placeBet();
+            if (gameMode == GameMode.BETTING) {
+                placeBet();
+            }
             initialCards();
             
             playerTurn();
