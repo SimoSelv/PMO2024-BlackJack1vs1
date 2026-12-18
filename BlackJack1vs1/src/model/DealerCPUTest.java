@@ -17,7 +17,7 @@ class DealerCPUTest {
 	@BeforeEach
 	void setting() {
 		dealer = new DealerCPU();
-		deck = new Deck(1);
+		deck = new Deck(Deck.MIN_DECKS);
 		System.out.println("_____________");
 	}
 

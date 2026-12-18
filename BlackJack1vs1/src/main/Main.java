@@ -1,5 +1,6 @@
 package main;
 
+import model.Deck;
 import model.Game;
 import model.GameMode;
 import java.util.Scanner;
@@ -60,28 +61,28 @@ public class Main {
         }
 
         // 4. Richiesta del numero di mazzi
-        int numDecks = 1; // Valore di fallback
-        System.out.print("Enter number of decks (1 to 6, default 1): ");
+        int numDecks = Deck.MIN_DECKS; // Valore di fallback
+        System.out.print("Enter number of decks (" + Deck.MIN_DECKS + " to " + Deck.MAX_DECKS + ", default " + Deck.MIN_DECKS + "): ");
         String decksInput = scanner.nextLine().trim();
         if (!decksInput.isEmpty()) {
             try {
                 numDecks = Integer.parseInt(decksInput);
-                if (numDecks < 1 || numDecks > 6) {
-                    System.out.println("Number of decks must be between 1 and 6. Defaulting to 1.");
-                    numDecks = 1;
+                if (numDecks < Deck.MIN_DECKS || numDecks > Deck.MAX_DECKS) {
+                    System.out.println("Number of decks must be between " + Deck.MIN_DECKS + " and " + Deck.MAX_DECKS + ". Defaulting to " + Deck.MIN_DECKS + ".");
+                    numDecks = Deck.MIN_DECKS;
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Invalid number. Defaulting to 1 deck.");
+                System.out.println("Invalid number. Defaulting to " + Deck.MIN_DECKS + " decks.");
             }
         }
 
         System.out.println("\n---------------------------------");
         Game blackjack;
         if (gameMode == GameMode.BETTING) {
-            System.out.println("Initializing Betting mode for " + playerName + " with " + initialChips + " chips and " + numDecks + " deck(s)...");
+            System.out.println("Initializing Betting mode for " + playerName + " with " + initialChips + " chips and " + numDecks + " decks...");
             blackjack = new Game(numDecks, initialChips, playerName);
         } else {
-            System.out.println("Initializing Classic mode for " + playerName + " with " + numDecks + " deck(s)...");
+            System.out.println("Initializing Classic mode for " + playerName + " with " + numDecks + " decks...");
             blackjack = new Game(numDecks, playerName);
         }
         System.out.println("---------------------------------\n");

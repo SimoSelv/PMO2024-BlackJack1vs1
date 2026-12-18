@@ -16,8 +16,9 @@ public class Game {
 
     /**
      * Initializes a new Game in Classic mode (without betting/chips).
-     * @param numDecks Number of 52-card decks to use
+     * @param numDecks Number of 52-card decks to use (between {@value Deck#MIN_DECKS} and {@value Deck#MAX_DECKS})
      * @param playerName Custom name for the user player
+     * @throws IllegalArgumentException if numDecks is outside the allowed range
      */
     public Game(int numDecks, String playerName) {
         this(numDecks, playerName, GameMode.CLASSIC, null);
@@ -25,9 +26,10 @@ public class Game {
 
     /**
      * Initializes a new Game in Betting mode with the specified number of decks, initial chips and player's name.
-     * @param numDecks Number of 52-card decks to use
+     * @param numDecks Number of 52-card decks to use (between {@value Deck#MIN_DECKS} and {@value Deck#MAX_DECKS})
      * @param initialChips Starting amount of chips for the player
      * @param playerName Custom name for the user player
+     * @throws IllegalArgumentException if numDecks is outside the allowed range
      */
     public Game(int numDecks, int initialChips, String playerName) {
         this(numDecks, playerName, GameMode.BETTING, new BettingSystem(initialChips));
@@ -51,15 +53,39 @@ public class Game {
     }
 
     /**
-     * Starts a new hand, resetting players' hands and shuffling if necessary.
+     * Returns the number of cards currently remaining in the shoe.
+     * @return remaining card count
+     */
+    public int getRemainingCards() {
+        return deck.size();
+    }
+
+    Deck getDeck() {
+        return deck;
+    }
+
+    private void reshuffleIfNeeded() {
+        if (deck.needsReshuffle()) {
+            deck.reset();
+            System.out.println("More than half of the shoe used. Reshuffling all " + deck.getNumDecks() + " decks...");
+        }
+    }
+
+    /**
+     * Starts a new hand, ensuring the shoe is reshuffled if over half was used, and resetting players' hands.
      */
     public void startHand() {
+        reshuffleIfNeeded();
         System.out.println("\n--- New Hand Starting ---");
         player.clearHand();
-        dealer.clearHand(); 
-        
-        // TODO reshuffle if the deck is low
-        // For now, we assume the deck is sufficient
+        dealer.clearHand();
+    }
+
+    /**
+     * Completes the current hand and reshuffles the shoe if more than half of the cards have been used.
+     */
+    public void endHand() {
+        reshuffleIfNeeded();
     }
 
     /**
@@ -185,6 +211,7 @@ public class Game {
             }
             
             winnerIs();
+            endHand();
             keepPlaying = nextHand();
         }
         System.out.println("Thanks for playing!");
